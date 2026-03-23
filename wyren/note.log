@@ -1,0 +1,83 @@
+# start
+conda activate verl
+***
+
+# bug
+***
+
+# prompt
+我目前在跑一个在gms8k上微调qwen3-0.6b的项目，使用的是verl的框架，实验过程以及指标在wandb上面记录。我想让你通过指标分析一下这次实验的效果，并根据我当前的参数给出参数改进的建议。
+首先，本次实验的参数设置如下：
+python3 -m verl.trainer.main_ppo \
+  algorithm.adv_estimator=grpo \
+  algorithm.kl_ctrl.kl_coef=0.01 \
+  data.train_files=/root/autodl-tmp/wyren/data/train.parquet \
+  data.val_files=/root/autodl-tmp/wyren/data/test.parquet \
+  data.train_batch_size=256 \
+  data.max_prompt_length=512 \
+  data.max_response_length=512 \
+  data.filter_overlong_prompts=True \
+  data.truncation=error \
+  data.shuffle=False \
+  actor_rollout_ref.model.path="/root/autodl-tmp/wyren/model/Qwen3-0.6B" \
+  actor_rollout_ref.model.enable_gradient_checkpointing=True \
+  actor_rollout_ref.model.use_remove_padding=False \
+  actor_rollout_ref.model.lora_rank=32 \
+  actor_rollout_ref.model.lora_alpha=32 \
+  actor_rollout_ref.model.target_modules=all-linear \
+  actor_rollout_ref.actor.optim.lr=3e-5 \
+  actor_rollout_ref.actor.ppo_mini_batch_size=64 \
+  actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=16 \
+  actor_rollout_ref.actor.use_kl_loss=True \
+  actor_rollout_ref.actor.kl_loss_coef=0.001 \
+  actor_rollout_ref.actor.kl_loss_type=low_var_kl \
+  actor_rollout_ref.actor.grad_clip=1.0 \
+  actor_rollout_ref.actor.entropy_coeff=0.0 \
+  actor_rollout_ref.actor.fsdp_config.param_offload=True \
+  actor_rollout_ref.actor.fsdp_config.optimizer_offload=True \
+  actor_rollout_ref.rollout.name=vllm \
+  actor_rollout_ref.rollout.tensor_model_parallel_size=1 \
+  actor_rollout_ref.rollout.gpu_memory_utilization=0.8 \
+  actor_rollout_ref.rollout.n=5 \
+  actor_rollout_ref.rollout.temperature=1.0 \
+  actor_rollout_ref.rollout.top_p=1.0 \
+  actor_rollout_ref.rollout.top_k=-1 \
+  actor_rollout_ref.rollout.enable_chunked_prefill=True \
+  actor_rollout_ref.rollout.load_format=safetensors \
+  actor_rollout_ref.ref.fsdp_config.param_offload=True \
+  trainer.critic_warmup=0 \
+  trainer.logger='["console","wandb"]' \
+  trainer.project_name=qwen3_grpo_gsm8k \
+  trainer.experiment_name=exp_2 \
+  trainer.n_gpus_per_node=1 \
+  trainer.nnodes=1 \
+  trainer.total_epochs=10 \
+  trainer.total_training_steps=100 \
+  trainer.save_freq=50 \
+  trainer.test_freq=5 \
+  trainer.val_before_train=True \
+  actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=8 \
+  actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=8 \
+  2>&1 | tee training.log
+我还可以给你提供的训练过程中的指标有：
+actor/ppo_kl, actor/pg_loss, actor_clipfrac_lower, actor/pg_clipfrac, actor/lr, actor/kl_loss, actor/kl_coef, actor/grad_norm, actor/entropy
+critic/score/min, critic/score/mean, critic/score/max, critic/rewards/min, critic/rewards/mean, critic/rewards/max, critic/returns/min, critic/returns/mean, critic/returns/max, critic/advangates/min, critic/advantages/mean, critic/advantages/max
+response_length/min, response_length/mean, response_length/max, response_length/clip_ratio
+training/global_step, training/epoch
+val_score/openai/gsm8k/acc/mean@1
+你现在需要做的是列出一个需要我向你提供的指标的表格清单，列名可以是 指标名称|指标数值|当前参数设置|建议的参数设置|理由（只填写你知道的部分，不知道的空下来等我给你提供数据），当我给你提供具体的训练变化指标之后你再进行必要部分的填写，并通过分析讨论不断完成这个表格；
+你理解我的任务了吗？如果有问题，可以向我询问和确认。
+
+# note
+
+***
+
+# memo
+    感觉很挫败，还是转战小模型吧，qwen3-0.6b再试试
+    一定可以的
+    加油加油
+***
+
+# reference
+    https://wanghai673.github.io/posts/verl%E6%A1%86%E6%9E%B6gpro%E8%B0%83%E5%8F%82gsm8k/
+***
